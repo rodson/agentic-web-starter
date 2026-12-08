@@ -1,0 +1,21 @@
+{
+  "$comment": "Minimal, CLI-first MCP template. Copy only the servers you actively need into your agent's MCP config. Prefer CLI + .agents/skills/ over always-on MCP servers to keep context lean and permissions minimal.",
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "sentry": {
+      "command": "npx",
+      "args": ["-y", "@sentry/mcp-server@latest"],
+      "env": {
+        "SENTRY_ACCESS_TOKEN": "${SENTRY_ACCESS_TOKEN}"
+      }
+    }
+  },
+  "optionalDesignServers": {
+    "figma": {
+      "url": "https://mcp.figma.com/mcp"
+    }
+  }
+}

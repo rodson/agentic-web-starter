@@ -1,0 +1,50 @@
+name: CI Verification Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate-and-e2e:
+    name: Format, Lint, Typecheck, Unit, Build & Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run full local verification gate
+        run: npm run gate
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright browser verification (Desktop + Mobile)
+        run: npm run verify:browser
+
+      - name: Upload verification screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: |
+            artifacts/verification/
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
