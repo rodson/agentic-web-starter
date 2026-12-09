@@ -12,6 +12,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Zod env contract, opt-in Better Auth (Drizzle adapter), owner-scoped example notes slice, `server-only` DB boundary.
 - Local PostgreSQL via `docker-compose.yml`, checked-in Drizzle migration, CI migration step and auth-enabled E2E path.
 - Machine-enforced invariants: ESLint forbidden exports/hex colors, route guard/spec/skill-link tests, `.claude/skills` symlinks.
+- Canonical one-command install (`npx create-agentic-web@latest my-app`): bare-target create mode, unified command copy, and a short README written into generated apps.
+- Shared `template-copy.mjs` exclusion table for the CLI and the npm template packer, so public-only docs, screenshots, design notes and scratch dirs never ship into new projects.
+- Committed real-browser screenshots and social preview in `docs/assets/`, a reproducible 90–150 s recording script, `docs/WALKTHROUGH.md` (+ Chinese) and the maintainer checklist in `docs/LAUNCH.md`.
+- README first screen with a one-sentence pitch, the single install command, real screenshot evidence and walkthrough links; Chinese version kept in sync; public-asset invariants behind `scripts/__tests__/public-assets.test.ts`.
 
 ### Fixed
 
@@ -21,7 +25,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - The `create-agentic-web` npm package and the GitHub template-repository toggle are not enabled yet.
 - `npm audit` reports 4 moderate advisories in the pre-existing `drizzle-kit` → `@esbuild-kit/*` → `esbuild` dev dependency chain.
-- Demo video and with/without-harness benchmark results are not included; [docs/DEMO.md](./docs/DEMO.md) contains a reproducible protocol.
+- Committed demo assets and a reproducible protocol are included; the recording, live demo deployment, npm publish, GitHub settings and benchmark CSV are maintainer actions listed in [docs/LAUNCH.md](./docs/LAUNCH.md). No benchmark numbers are claimed until the [docs/DEMO.md](./docs/DEMO.md) protocol produces them.
 
 ## [0.1.0] — initial scaffold (unreleased tag)
 
