@@ -24,6 +24,12 @@ describe("public assets", () => {
     }
   });
 
+  it("keeps the packed npm template out of vitest's scope", () => {
+    expect(fs.readFileSync(repo("vitest.config.mts"), "utf8")).toContain(
+      '"packages/create-agentic-web/template/**"'
+    );
+  });
+
   it("keeps one canonical install command and no premature demo URL", () => {
     for (const name of ["README.md", "README.zh-CN.md"]) {
       const md = fs.readFileSync(repo(name), "utf8");

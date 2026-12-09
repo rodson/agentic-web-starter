@@ -16,6 +16,13 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts", "packages/**/*.test.ts"],
-    exclude: ["e2e/**", "node_modules/**", ".next/**"],
+    exclude: [
+      "e2e/**",
+      "node_modules/**",
+      ".next/**",
+      // npm run cli:pack writes a reduced copy of the repo here; its tests
+      // assert invariants of the full repo and must not be collected.
+      "packages/create-agentic-web/template/**",
+    ],
   },
 });
