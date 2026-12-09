@@ -10,6 +10,8 @@
   "files": [
     "index.mjs",
     "pack-template.mjs",
+    "template-copy.mjs",
+    "generated-readme.md",
     "README.md",
     "template"
   ],

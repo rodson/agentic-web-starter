@@ -6,25 +6,13 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { copyFiltered } from "./template-copy.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..");
 // From a clone: use the repo itself. From a published package: use `template/`.
 const templateRoot = fs.existsSync(path.join(repoRoot, "AGENTS.md"))
   ? repoRoot
   : path.join(import.meta.dirname, "template");
-const EXCLUDE = new Set([
-  ".git",
-  "node_modules",
-  ".next",
-  "artifacts",
-  "coverage",
-  "test-results",
-  "playwright-report",
-  ".vercel",
-  ".claude",
-  "packages",
-  ".DS_Store",
-]);
 
 const HARNESS_ENTRIES = [
   "AGENTS.md",
@@ -49,29 +37,6 @@ const HARNESS_ENTRIES = [
   ".env.example",
 ];
 
-function isEnvLocal(name) {
-  return name.startsWith(".env") && name !== ".env.example";
-}
-
-function copyEntries(sourceRoot, target, names, overwrite) {
-  fs.mkdirSync(target, { recursive: true });
-  let copied = 0;
-  let skipped = 0;
-  for (const name of names) {
-    if (EXCLUDE.has(name) || isEnvLocal(name)) continue;
-    const from = path.join(sourceRoot, name);
-    if (!fs.existsSync(from)) continue;
-    const to = path.join(target, name);
-    if (fs.existsSync(to) && !overwrite) {
-      skipped += 1;
-      continue;
-    }
-    fs.cpSync(from, to, { recursive: true, force: true, dereference: false });
-    copied += 1;
-  }
-  return { copied, skipped };
-}
-
 function topLevelEntries() {
   return fs.readdirSync(templateRoot);
 }
@@ -92,7 +57,7 @@ function create(target, force) {
     throw new Error(`Target already exists and is non-empty: ${resolved} (use --force to merge)`);
   }
 
-  const result = copyEntries(templateRoot, resolved, topLevelEntries(), force);
+  const result = copyFiltered(templateRoot, resolved, topLevelEntries(), force);
   const packagePath = path.join(resolved, "package.json");
   const manifest = JSON.parse(fs.readFileSync(packagePath, "utf8"));
   manifest.name = sanitizeName(resolved);
@@ -104,6 +69,10 @@ function create(target, force) {
   fs.writeFileSync(
     path.join(resolved, "docs/specs/CURRENT.md"),
     "# Current Capabilities (Living Spec)\n\nOne-line record of shipped behavior. Archive implemented change specs here with `npm run spec:archive -- <slug>`.\n\n## Capabilities\n\n- None yet. Start with `npm run feature:init -- <slug>`.\n"
+  );
+  fs.writeFileSync(
+    path.join(resolved, "README.md"),
+    fs.readFileSync(path.join(import.meta.dirname, "generated-readme.md"))
   );
 
   console.log(`Created ${resolved} (${result.copied} entries, ${result.skipped} skipped).`);
@@ -118,7 +87,7 @@ function adopt(target, force) {
     throw new Error(`Not a project (missing package.json): ${resolved}`);
   }
 
-  const result = copyEntries(templateRoot, resolved, HARNESS_ENTRIES, force);
+  const result = copyFiltered(templateRoot, resolved, HARNESS_ENTRIES, force);
   console.log(
     `Adopted harness into ${resolved} (${result.copied} entries copied, ${result.skipped} existing skipped).`
   );

@@ -139,3 +139,51 @@ describe("default create mode", () => {
     expect(exists(target, "AGENTS.md")).toBe(true);
   });
 });
+
+describe("public-only assets stay out of generated projects", () => {
+  it("creates a project with a generated-app README and no marketing assets", () => {
+    const target = path.join(sandbox(), "clean-app");
+    runCli(target);
+    expect(exists(target, "docs/WORKFLOW.md")).toBe(true);
+    expect(exists(target, ".agents/skills/01-spec-clarify/SKILL.md")).toBe(true);
+    for (const p of [
+      "docs/assets",
+      "docs/superpowers",
+      "docs/benchmark",
+      "docs/DEMO.md",
+      "docs/LAUNCH.md",
+      "docs/WALKTHROUGH.md",
+      ".superpowers",
+      "README.zh-CN.md",
+    ]) {
+      expect(exists(target, p)).toBe(false);
+    }
+    expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).toContain("Your app");
+    expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).not.toContain(
+      "npx create-agentic-web@latest my-app"
+    );
+  });
+
+  it("adopts only harness docs", () => {
+    const app = path.join(sandbox(), "existing-app");
+    fs.mkdirSync(app, { recursive: true });
+    fs.writeFileSync(path.join(app, "package.json"), '{"name":"existing-app"}');
+    runCli("adopt", app);
+    expect(exists(app, "docs/WORKFLOW.md")).toBe(true);
+    expect(exists(app, "docs/assets")).toBe(false);
+    expect(exists(app, "docs/DEMO.md")).toBe(false);
+  });
+
+  it("packs a publishable template without public-only assets", () => {
+    const output = path.join(sandbox(), "template");
+    execFileSync(process.execPath, [
+      path.resolve(import.meta.dirname, "../pack-template.mjs"),
+      output,
+    ]);
+    expect(exists(output, "src/app/page.tsx")).toBe(true);
+    expect(exists(output, "docs/superpowers")).toBe(false);
+    expect(exists(output, "docs/assets")).toBe(false);
+    expect(exists(output, ".superpowers")).toBe(false);
+    expect(exists(output, "README.md")).toBe(false);
+  });
+});
