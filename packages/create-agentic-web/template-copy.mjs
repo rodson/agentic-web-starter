@@ -20,6 +20,8 @@ export const PUBLIC_ONLY_PATHS = [
   "docs/LAUNCH.md",
   "docs/WALKTHROUGH.md",
   "docs/WALKTHROUGH.zh-CN.md",
+  // Repo-only invariant test: generated apps have no public README/assets.
+  "scripts/__tests__/public-assets.test.ts",
 ];
 
 const LOCAL_STATE = new Set([

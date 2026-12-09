@@ -24,7 +24,7 @@ Then run `npm run gate`. Artifact: a passing format → lint → typecheck → t
 npm run feature:init -- my-first-feature
 ```
 
-Artifact: `docs/specs/my-first-feature/SPEC.md` and `PLAN.md` from the templates. Evidence: `npm run guard` reports the spec placeholders until you fill them in — the guard is executable, not prose.
+Artifact: `docs/specs/my-first-feature/SPEC.md` and `PLAN.md` from the templates, with `- **Status**: Draft` and no unresolved placeholders (the init script substitutes `<slug>`, `<Feature Title>` and `<YYYY-MM-DD>`). Evidence: `npm run guard` passes on the fresh spec; write `TBD` into the SPEC and watch it fail with "contains TBD/TODO marker", then remove it.
 
 ## 4. Prove the gates catch a mistake
 
@@ -40,7 +40,7 @@ Artifact: the guard report. Evidence: temporarily remove `validateSameOriginWrit
 npm run verify:browser
 ```
 
-Then `npm run spec:archive -- my-first-feature`. Artifacts: `e2e/*.spec.ts` run green, desktop/mobile screenshots in `artifacts/verification/` (see the committed reference copies [desktop](assets/hero-desktop.png) and [mobile](assets/hero-mobile.png)), `GET /api/health` returning 200, and an updated `docs/specs/CURRENT.md`.
+Then close the loop: set `- **Status**: Implemented` in the SPEC, make sure every `AC-N` criterion appears in a test title (`npm run guard` checks that for implemented specs), and run `npm run guard` again before `npm run spec:archive -- my-first-feature`. Artifacts: `e2e/*.spec.ts` run green, desktop/mobile screenshots in `artifacts/verification/` (see the committed reference copies [desktop](assets/hero-desktop.png), [mobile](assets/hero-mobile.png) and [full page](assets/workbench-full.png)), `GET /api/health` returning 200, and an updated `docs/specs/CURRENT.md`.
 
 Next: ask your agent to read `.agents/skills/01-spec-clarify/SKILL.md` and reverse-interview you, then follow the six stages in [WORKFLOW.md](./WORKFLOW.md).
 

@@ -12,14 +12,14 @@ Everything in the repository is ready; the steps below need the maintainer's acc
 
 1. **Record the demo.** Follow [DEMO.md](./DEMO.md) §1 from a clean clone (the local CLI works before publishing). Produce `docs/assets/demo.gif` with the documented ffmpeg command. Recording comes first so no published command is shown failing on camera.
 2. **Deploy the existing app.** Import this GitHub repo into Vercel (no extra config, no CLI needed); the current `src/app/page.tsx` is the interactive six-stage workbench. Record the demo URL and take hero/pipeline screenshots from the **live** page. Fallback when no hosting account is available: GitHub Pages hosting a static snapshot of the homepage, explicitly labeled "静态预览，不是运行中的应用" (static preview, not the running app).
-3. **Publish the CLI.**
+3. **Publish the CLI, then verify it.**
    ```bash
    npm run cli:pack
+   npm publish packages/create-agentic-web --registry https://registry.npmjs.org
    npx create-agentic-web@latest --help          # in a clean directory
    npx create-agentic-web@latest smoke-app      # in a clean directory
-   npm publish packages/create-agentic-web --registry https://registry.npmjs.org
    ```
-   The npm registry on this machine is a mirror, so `--registry` is required; npm login is yours. Remove `smoke-app` afterwards.
+   The npm registry on this machine is a mirror, so `--registry` is required; npm login is yours. Verification comes **after** publishing because `npx` resolves the published package. Remove `smoke-app` afterwards.
 4. **GitHub repository settings.** Enable **Template repository**; add topics `nextjs`, `ai-agents`, `starter-kit`, `agentic-engineering`, `drizzle`, `shadcn-ui`, `playwright`, `claude-code`; upload [social-preview.png](assets/social-preview.png); enable Discussions and private vulnerability reporting; verify issue/PR templates render; set homepage/description to the demo URL and the pitch.
 5. **Tag the release.** `v0.1.0`, paste the release notes from `CHANGELOG.md`, update "Known limitations".
 6. **Publish the launch post** with the real recording, the live demo link and the benchmark CSV if you ran the protocol. Channels and copy order are yours.

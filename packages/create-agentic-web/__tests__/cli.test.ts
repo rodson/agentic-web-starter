@@ -138,6 +138,67 @@ describe("default create mode", () => {
     runCli(target, "--force");
     expect(exists(target, "AGENTS.md")).toBe(true);
   });
+
+  it("rejects flag-only invocations instead of creating a flag-named directory", () => {
+    const root = sandbox();
+    expect(() =>
+      execFileSync(process.execPath, [cli, "--force"], { cwd: root, encoding: "utf8" })
+    ).toThrow();
+    expect(() =>
+      execFileSync(process.execPath, [cli, "--version"], { cwd: root, encoding: "utf8" })
+    ).toThrow();
+    expect(exists(root, "--force")).toBe(false);
+    expect(exists(root, "--version")).toBe(false);
+  });
+});
+
+function packedLayout() {
+  const root = sandbox();
+  const pkgDir = path.join(root, "pkg");
+  const templateDir = path.join(pkgDir, "template");
+  fs.mkdirSync(pkgDir, { recursive: true });
+  execFileSync(process.execPath, [
+    path.resolve(import.meta.dirname, "../pack-template.mjs"),
+    templateDir,
+  ]);
+  // npm drops .gitignore from tarballs; simulate the published layout.
+  fs.rmSync(path.join(templateDir, ".gitignore"), { force: true });
+  for (const name of [
+    "index.mjs",
+    "template-copy.mjs",
+    "generated-readme.md",
+    "pack-template.mjs",
+  ]) {
+    fs.copyFileSync(path.resolve(import.meta.dirname, "..", name), path.join(pkgDir, name));
+  }
+  return { root, pkgDir };
+}
+
+describe("published package layout", () => {
+  it("creates an app with a gitignore and claude skills, without repo-only tests", () => {
+    const { root, pkgDir } = packedLayout();
+    const target = path.join(root, "my-app");
+    execFileSync(process.execPath, [path.join(pkgDir, "index.mjs"), target]);
+    expect(fs.readFileSync(path.join(target, ".gitignore"), "utf8")).toContain(".env*");
+    expect(exists(target, "_gitignore")).toBe(false);
+    expect(exists(target, "scripts/__tests__/public-assets.test.ts")).toBe(false);
+    expect(fs.lstatSync(path.join(target, ".claude/skills/01-spec-clarify")).isSymbolicLink()).toBe(
+      true
+    );
+    expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).toContain("Your app");
+  });
+
+  it("runs the generated app's test suite green", () => {
+    const { root, pkgDir } = packedLayout();
+    const target = path.join(root, "my-app");
+    execFileSync(process.execPath, [path.join(pkgDir, "index.mjs"), target]);
+    fs.symlinkSync(
+      path.resolve(import.meta.dirname, "../../../node_modules"),
+      path.join(target, "node_modules"),
+      "dir"
+    );
+    execFileSync("npm", ["run", "test"], { cwd: target, encoding: "utf8" });
+  }, 30000);
 });
 
 describe("public-only assets stay out of generated projects", () => {
@@ -172,6 +233,22 @@ describe("public-only assets stay out of generated projects", () => {
     expect(exists(app, "docs/WORKFLOW.md")).toBe(true);
     expect(exists(app, "docs/assets")).toBe(false);
     expect(exists(app, "docs/DEMO.md")).toBe(false);
+  });
+
+  it("refuses to pack into the repository root", () => {
+    const root = sandbox();
+    const fakePkg = path.join(root, "packages", "create-agentic-web");
+    fs.mkdirSync(fakePkg, { recursive: true });
+    fs.writeFileSync(path.join(root, "AGENTS.md"), "# fake repo\n");
+    for (const name of ["pack-template.mjs", "template-copy.mjs"]) {
+      fs.copyFileSync(path.resolve(import.meta.dirname, "..", name), path.join(fakePkg, name));
+    }
+    expect(() =>
+      execFileSync(process.execPath, [path.join(fakePkg, "pack-template.mjs"), root], {
+        encoding: "utf8",
+      })
+    ).toThrow();
+    expect(fs.existsSync(path.join(root, "AGENTS.md"))).toBe(true);
   });
 
   it("packs a publishable template without public-only assets", () => {

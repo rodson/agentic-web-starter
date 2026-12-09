@@ -9,11 +9,8 @@ create-agentic-web adopt ../existing-app  # harness only, never clobbers files
 
 `--force` allows merging into a non-empty target / overwriting colliding harness files. `.git`, `node_modules`, build artifacts and `.env.local` are never copied.
 
-## Publishing checklist (not yet published)
+## Publishing (not yet published)
 
-1. `npm run cli:pack` — writes `packages/create-agentic-web/template/`.
-2. `npm publish packages/create-agentic-web` from a maintainer account with npm publish rights.
-3. Verify `npx create-agentic-web@latest --help` and `npx create-agentic-web@latest smoke-app` in a clean directory, then remove the smoke app.
-4. Tag the release and update `CHANGELOG.md`.
+The single ordered publish/verify/launch checklist is [docs/LAUNCH.md](../../docs/LAUNCH.md); follow it instead of keeping a second list here.
 
-The CLI resolves the template from the repo root when run in a clone, and from `./template` when installed from npm.
+The CLI resolves the template from the repo root when run in a clone, and from `./template` when installed from npm. The packer ships `.gitignore` as `_gitignore` because npm drops `.gitignore` from tarballs; `create()` renames it back and recreates `.claude/skills` symlinks in the new app.

@@ -51,6 +51,18 @@ function sanitizeName(dir) {
   );
 }
 
+function syncClaudeSkills(resolved) {
+  const skillsRoot = path.join(resolved, ".agents/skills");
+  const linksRoot = path.join(resolved, ".claude/skills");
+  if (!fs.existsSync(skillsRoot)) return;
+  fs.mkdirSync(linksRoot, { recursive: true });
+  for (const name of fs.readdirSync(skillsRoot)) {
+    const link = path.join(linksRoot, name);
+    if (fs.lstatSync(link, { throwIfNoEntry: false })) continue;
+    fs.symlinkSync(path.join("..", "..", ".agents", "skills", name), link, "dir");
+  }
+}
+
 function create(target, force) {
   const resolved = path.resolve(target);
   if (fs.existsSync(resolved) && fs.readdirSync(resolved).length > 0 && !force) {
@@ -74,6 +86,16 @@ function create(target, force) {
     path.join(resolved, "README.md"),
     fs.readFileSync(path.join(import.meta.dirname, "generated-readme.md"))
   );
+  // npm drops .gitignore from tarballs; the packer ships it as _gitignore.
+  const packedIgnore = path.join(resolved, "_gitignore");
+  if (fs.existsSync(packedIgnore)) {
+    if (!fs.existsSync(path.join(resolved, ".gitignore"))) {
+      fs.renameSync(packedIgnore, path.join(resolved, ".gitignore"));
+    } else {
+      fs.rmSync(packedIgnore);
+    }
+  }
+  syncClaudeSkills(resolved);
 
   console.log(`Created ${resolved} (${result.copied} entries, ${result.skipped} skipped).`);
   console.log(
@@ -103,6 +125,9 @@ function main() {
   const target = isBareTarget ? first : second;
   const force = (isBareTarget ? [second, ...rest] : rest).includes("--force");
 
+  if (first?.startsWith("-")) {
+    throw new Error(`Unknown option '${first}'. Use --help.`);
+  }
   if (command === "--help" || command === "-h" || !command) {
     console.log(`Usage:
   create-agentic-web <target-dir> [--force]         Create a new app (default).

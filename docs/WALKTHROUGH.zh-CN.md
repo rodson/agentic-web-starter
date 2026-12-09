@@ -24,7 +24,7 @@ cd my-app && npm install
 npm run feature:init -- my-first-feature
 ```
 
-产物：由模板生成的 `docs/specs/my-first-feature/SPEC.md` 与 `PLAN.md`。证据：spec 没填完时 `npm run guard` 会报占位符——护栏是可执行的，不是文档里的空话。
+产物：由模板生成的 `docs/specs/my-first-feature/SPEC.md` 与 `PLAN.md`，状态为 `- **Status**: Draft`，且没有未替换的占位符（init 脚本会替换 `<slug>`、`<Feature Title>`、`<YYYY-MM-DD>`）。证据：新 spec 上 `npm run guard` 通过；往 SPEC 里写一个 `TBD`，看它报 "contains TBD/TODO marker"，再删掉。
 
 ## 4. 证明门禁能抓到错误
 
@@ -40,7 +40,7 @@ npm run guard
 npm run verify:browser
 ```
 
-然后 `npm run spec:archive -- my-first-feature`。产物：`e2e/*.spec.ts` 全绿、`artifacts/verification/` 的桌面/移动截图（仓库里提交了[桌面](assets/hero-desktop.png)和[移动](assets/hero-mobile.png)参考副本）、`GET /api/health` 返回 200、更新后的 `docs/specs/CURRENT.md`。
+然后闭环：把 SPEC 的状态改成 `- **Status**: Implemented`，确认每个 `AC-N` 都出现在测试标题里（已实现 spec 会由 `npm run guard` 检查追溯），再跑一次 `npm run guard`，最后执行 `npm run spec:archive -- my-first-feature`。产物：`e2e/*.spec.ts` 全绿、`artifacts/verification/` 的桌面/移动截图（仓库里提交了[桌面](assets/hero-desktop.png)、[移动](assets/hero-mobile.png)与[完整页面](assets/workbench-full.png)参考副本）、`GET /api/health` 返回 200、更新后的 `docs/specs/CURRENT.md`。
 
 下一步：让你的 Agent 读 `.agents/skills/01-spec-clarify/SKILL.md` 并反问你，然后按 [WORKFLOW.md](./WORKFLOW.md) 走六阶段。
 

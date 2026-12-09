@@ -11,9 +11,9 @@
 npx create-agentic-web@latest my-app
 ```
 
-![The six-stage workflow workbench, captured by real-browser verification](docs/assets/hero-desktop.png)
-
 [5-minute walkthrough](./docs/WALKTHROUGH.md) · [中文文档](./README.zh-CN.md) · [Demo & benchmark protocol](./docs/DEMO.md)
+
+![The six-stage workflow workbench, captured by real-browser verification](docs/assets/hero-desktop.png)
 
 ## What you get
 

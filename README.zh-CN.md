@@ -10,9 +10,9 @@
 npx create-agentic-web@latest my-app
 ```
 
-![由真实浏览器验证生成的六阶段流程工作台](docs/assets/hero-desktop.png)
-
 [5 分钟跟着做](./docs/WALKTHROUGH.zh-CN.md) · [English README](./README.md) · [演示与基准协议](./docs/DEMO.md)
+
+![由真实浏览器验证生成的六阶段流程工作台](docs/assets/hero-desktop.png)
 
 ## 你会得到什么
 

@@ -49,7 +49,7 @@ node packages/create-agentic-web/index.mjs adopt ../existing-next-app
 
 ## Releasing the creator CLI
 
-The `create-agentic-web` npm package is **not published yet**. Checklist: `npm run cli:pack` → verify `npx create-agentic-web@latest --help` in a clean directory → `npm publish packages/create-agentic-web --registry https://registry.npmjs.org` (maintainers only) → tag and update `CHANGELOG.md`. Never publish from a working tree containing `.env.local` or verification artifacts; `pack-template.mjs` excludes them, and its tests assert that.
+The `create-agentic-web` npm package is **not published yet**. [docs/LAUNCH.md](./docs/LAUNCH.md) is the single ordered publish/verify/launch checklist; do not maintain a second one here. Verify that the packer never copies `.env.local` or verification artifacts, and that the packed template contains `_gitignore` (npm drops `.gitignore` from tarballs; `create()` renames it).
 
 ## Reporting security issues
 
