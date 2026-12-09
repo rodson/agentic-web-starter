@@ -36,9 +36,20 @@ See [docs/WORKFLOW.md](./docs/WORKFLOW.md) and `AGENTS.md`. For any bug, follow 
 - `docs/specs/CURRENT.md` is the living spec. Archive implemented change specs with `npm run spec:archive -- <slug>`; never rewrite archived history.
 - `README.md`, `docs/WORKFLOW.md` and `docs/DESIGN_SYSTEM.md` are English-first; Chinese translations live in `README.zh-CN.md`, `docs/WORKFLOW.zh-CN.md` and `docs/DESIGN_SYSTEM.zh-CN.md`. Update both when a fact changes.
 
+## Developing the CLI from a clone
+
+The `create`/`adopt` CLI is in `packages/create-agentic-web` and needs no dependencies. From a clone, run it directly to generate a scratch app or layer the harness onto an existing one:
+
+```bash
+node packages/create-agentic-web/index.mjs ../my-new-app
+node packages/create-agentic-web/index.mjs adopt ../existing-next-app
+```
+
+`create` copies the template into a clean directory (excluding `.git`, `node_modules`, build artifacts, local env files, and public-repo-only assets) and renames the package. `adopt` layers only the agent harness onto an existing Next.js app and never overwrites existing files unless `--force` is passed. Public docs and screenshot assets stay in this repo; `template-copy.mjs` is the single source of truth for exclusions. See [docs/LAUNCH.md](./docs/LAUNCH.md) for the ordered maintainer launch checklist and the GitHub "Template repository" toggle (a repository setting, not a file).
+
 ## Releasing the creator CLI
 
-The `create-agentic-web` npm package is **not published yet**. Checklist: `npm run cli:pack` → verify `npx create-agentic-web@latest --help` in a clean directory → `npm publish packages/create-agentic-web` (maintainers only) → tag and update `CHANGELOG.md`. Never publish from a working tree containing `.env.local` or verification artifacts; `pack-template.mjs` excludes them, and its tests assert that.
+The `create-agentic-web` npm package is **not published yet**. Checklist: `npm run cli:pack` → verify `npx create-agentic-web@latest --help` in a clean directory → `npm publish packages/create-agentic-web --registry https://registry.npmjs.org` (maintainers only) → tag and update `CHANGELOG.md`. Never publish from a working tree containing `.env.local` or verification artifacts; `pack-template.mjs` excludes them, and its tests assert that.
 
 ## Reporting security issues
 

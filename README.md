@@ -3,51 +3,42 @@
 [![CI Verification Gate](https://github.com/rodson/agentic-web-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/rodson/agentic-web-starter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-A production-shaped **starter kit for building full-stack web apps with AI coding agents**. It turns "chat until it looks right" into a repeatable, inspectable pipeline: spec → design → vertical slice → real-browser verification → independent review → release, with the rules enforced by scripts and CI rather than by hope.
+**Ship full-stack web apps with AI coding agents through a pipeline you can inspect and verify**: spec → design → vertical slice → real-browser verification → independent review → release, with rules enforced by scripts and CI rather than by hope.
 
-[中文文档](./README.zh-CN.md)
+`create-next-app` gives you a stack; this gives you the harness around it — `AGENTS.md`, six on-demand stage skills, and executable gates that decide when "done" is done.
 
-## Why this exists
+```bash
+npx create-agentic-web@latest my-app
+```
 
-Most starter kits ship a stack. This one ships **the harness around the stack**:
+![The six-stage workflow workbench, captured by real-browser verification](docs/assets/hero-desktop.png)
 
-- **Cross-agent by default.** `AGENTS.md` is the single source of truth; `.agents/skills/` holds six on-demand stage skills plus a debugging skill; `.claude/skills/` symlinks make them discoverable in Claude Code. Works with Cursor, Claude Code, Codex CLI, and Copilot.
-- **Rules are executable.** ESLint bans forbidden Next.js 16 route-segment exports and hardcoded hex colors. `npm run guard` scans mutating route handlers for the CSRF guard, specs for placeholders and untraced `AC-N` acceptance criteria, and skill symlinks. `npm run gate` runs format, lint, typecheck, unit/invariant tests, and production build.
-- **Evidence before "done".** `npm run verify:browser` builds fresh output, boots it on a dedicated port (so it never tests the dev server), and drives Playwright on desktop (1280×800) and mobile (390×844) with zero console/network errors and screenshot evidence.
-- **A runnable full-stack slice.** Zod contracts → Drizzle schema → checked-in SQL migration → guarded Route Handler → opt-in Better Auth → owner-scoped queries (anti-IDOR) → Vitest and E2E tests. Copy the pattern, delete the example.
-- **A workflow that scales down.** Choose a `full`, `standard`, or `fast` track based on risk; every track still requires fresh verification output. Specs have a lifecycle: change specs are archived into a living `docs/specs/CURRENT.md`.
+[5-minute walkthrough](./docs/WALKTHROUGH.md) · [中文文档](./README.zh-CN.md) · [Demo & benchmark protocol](./docs/DEMO.md)
+
+## What you get
+
+- **Executable rules.** ESLint bans forbidden Next.js 16 route-segment exports and hardcoded hex colors; `npm run guard` checks mutating route handlers, spec placeholders, `AC-N` traces and skill links; `npm run gate` runs format, lint, typecheck, tests and build.
+- **A six-stage workflow that scales down.** Cross-agent `AGENTS.md` + `.agents/skills/` work in Cursor, Claude Code, Codex CLI and Copilot. Pick a `full`, `standard` or `fast` track; every track still requires fresh verification evidence.
+- **A runnable full-stack slice.** Zod contracts → Drizzle schema → checked-in migration → guarded Route Handler → opt-in Better Auth → owner-scoped queries → Vitest and E2E tests. Copy the pattern, delete the example.
 
 ## Quick start
 
 ```bash
+cd my-app
 npm install
-cp .env.example .env.local          # optional: DATABASE_URL, BETTER_AUTH_SECRET
-npm run db:up                       # optional: local PostgreSQL via docker-compose.yml
-npm run db:migrate                  # optional: apply drizzle/ migration
-npm run dev                        # http://127.0.0.1:41731 (GET /api/health)
+npm run gate            # format:check -> lint -> typecheck -> Vitest (incl. guard) -> build
+npm run dev             # optional: http://127.0.0.1:41731 (GET /api/health)
 ```
 
-Run the checks that every PR must pass:
+No database, secret or Docker needed for the first green build. Run the other checks that every PR must pass:
 
 ```bash
-npm run gate            # format:check -> lint -> typecheck -> Vitest (incl. guard) -> build
 npm run guard           # fast checks: route guards, spec placeholders/AC traces, skill links
 npm run verify:browser  # fresh build + Playwright desktop & mobile + screenshots
 ```
 
 > Install Chromium once on machines without system Chrome: `npx playwright install chromium`.
 > `verify:browser` uses port `41732` and never reuses a dev server; set `PLAYWRIGHT_PORT` for parallel worktrees. CI sets `PLAYWRIGHT_SKIP_BUILD=1` because `npm run gate` just built.
-
-### Create a new app, or adopt the harness in an existing one
-
-The repository includes a dependency-free CLI in `packages/create-agentic-web`:
-
-```bash
-node packages/create-agentic-web/index.mjs create ../my-new-app
-node packages/create-agentic-web/index.mjs adopt ../existing-next-app
-```
-
-`create` copies the template into a clean directory (excluding `.git`, `node_modules`, build artifacts and local env files) and renames the package. `adopt` layers only the agent harness (`AGENTS.md`, skills, docs, scripts, CI, config templates) onto an existing Next.js app and never overwrites existing files unless `--force` is passed. Once the CLI is published to npm, the equivalent commands are `npx create-agentic-web@latest my-app` and `npx create-agentic-web@latest adopt .`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the release checklist; enabling GitHub's "Template repository" toggle is a repository setting, not a file.
 
 ## The 6-stage workflow
 
@@ -65,6 +56,14 @@ Detailed human-facing SOP: [docs/WORKFLOW.md](./docs/WORKFLOW.md). Visual constr
 **Tracks:** `full` = all six stages (new app, high-risk work); `standard` = 1,3,4,5,6 (new features; Stage 2 only for a new UI pattern); `fast` = failing regression test → minimal fix → Stage 4 (bugfixes and small changes), escalated to `standard` for auth, payments, or migrations. Bugs go through the supplementary `.agents/skills/debug-systematic/SKILL.md` protocol.
 
 Start a feature with `npm run feature:init -- my-first-feature`, then ask your agent to read the Stage 1 skill and reverse-interview you before writing code.
+
+### Adopt the harness in an existing Next.js app
+
+```bash
+npx create-agentic-web@latest adopt .
+```
+
+This layers only `AGENTS.md`, skills, docs, scripts, CI and config templates onto your app and never overwrites existing files unless `--force` is passed. The dependency-free CLI lives in `packages/create-agentic-web`; see [CONTRIBUTING.md](./CONTRIBUTING.md) to develop it from a clone.
 
 ## Stack
 
@@ -97,7 +96,8 @@ No hard dependency on any of them. If your agent has such a plugin installed, th
 AGENTS.md, CLAUDE.md          cross-agent contract and Claude Code pointer
 .agents/skills/               6 stage skills + debug-systematic
 .claude/skills/               symlinks for Claude Code discovery (npm run agents:sync)
-docs/                         WORKFLOW.md, DESIGN_SYSTEM.md, DEMO.md, templates, specs
+docs/                         WORKFLOW.md, DESIGN_SYSTEM.md, WALKTHROUGH.md, LAUNCH.md, templates, specs
+docs/assets/                  committed demo screenshots and social preview
 scripts/                      gate.sh, verify-browser.sh, feature/init, archive, sync, guard
 e2e/, src/                    Playwright specs; Next.js app, contracts, db, env, lib
 drizzle/, docker-compose.yml  checked-in migrations and local PostgreSQL
@@ -111,6 +111,7 @@ packages/create-agentic-web/  create/adopt CLI (not yet published)
 - [SECURITY.md](./SECURITY.md) — reporting vulnerabilities
 - [CHANGELOG.md](./CHANGELOG.md) — release notes
 - [docs/DEMO.md](./docs/DEMO.md) — reproducible demo and benchmark protocol
+- [docs/LAUNCH.md](./docs/LAUNCH.md) — maintainer launch checklist
 
 ## License
 

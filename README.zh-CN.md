@@ -2,31 +2,38 @@
 
 > 英文 [README.md](./README.md) 为项目主文档（English-first）；本中文版便于快速上手，若与主文档不一致，以英文版为准。
 
-一套基于业界开放标准搭建的 **可复用 AI Agent Web 开发工程模板**，将「需求澄清 -> 视觉基准 -> 垂直切片开发 -> 真实浏览器验证 -> 独立对抗审查 -> 部署与工程复利」固化为仓库内可执行的规范、技能、脚本与 CI 门禁。
+**用 AI 编码 Agent 交付全栈 Web 应用，走一条可检查、可验收的流程**：需求澄清 → 视觉基准 → 垂直切片 → 真实浏览器验证 → 独立对抗审查 → 发布与工程复利，规则由脚本和 CI 执行，不靠「聊到看起来对」。
 
-- **跨 Agent 通用**：根目录 `AGENTS.md`（单一事实来源）+ `.agents/skills/`（按需加载的 6 阶段标准技能）+ `CLAUDE.md` 兼容指针，可直接在 Cursor、Claude Code、Codex CLI、GitHub Copilot 等工具中无缝复用。
-- **开箱即用技术栈**：Next.js 16（App Router）+ React 19 + TypeScript（strict）+ Tailwind CSS v4 + `shadcn/ui`（`@base-ui/react`）+ Zod + Drizzle ORM（PostgreSQL）+ ESLint & Prettier + Vitest + Playwright。
+`create-next-app` 给你一套技术栈，这个项目给你的是围绕技术栈的护栏：`AGENTS.md`、六个按需加载的阶段技能，以及决定「什么时候算做完」的可执行门禁。
+
+```bash
+npx create-agentic-web@latest my-app
+```
+
+![由真实浏览器验证生成的六阶段流程工作台](docs/assets/hero-desktop.png)
+
+[5 分钟跟着做](./docs/WALKTHROUGH.zh-CN.md) · [English README](./README.md) · [演示与基准协议](./docs/DEMO.md)
+
+## 你会得到什么
+
+- **可执行的铁律**：ESLint 禁止 Next.js 16 违规路由导出与硬编码色值；`npm run guard` 检查写接口护栏、SPEC 占位符、`AC-N` 追溯和技能软链接；`npm run gate` 跑 format、lint、typecheck、测试与构建。
+- **可伸缩的六阶段流程**：跨 Agent 的 `AGENTS.md` + `.agents/skills/` 可用于 Cursor、Claude Code、Codex CLI 与 Copilot；按风险选 `full` / `standard` / `fast` 档，每档都要求新鲜的验收证据。
+- **可运行的全栈切片**：Zod 契约 → Drizzle schema → 已提交迁移 → 有护栏的 Route Handler → 可选认证 → owner-scoped 查询 → Vitest 与 E2E。照抄模式，删掉示例即可。
 
 ---
 
 ## 快速开始
 
-### 1. 安装依赖并本地启动
-
 ```bash
+cd my-app
 npm install
-cp .env.example .env.local   # 如需数据库/认证，在 .env.local 中填入 DATABASE_URL 与 BETTER_AUTH_SECRET
-npm run db:up                # 可选：用 docker-compose.yml 启动本地 PostgreSQL
-npm run db:migrate           # 可选：应用 drizzle/ 中已提交的初始迁移
-npm run dev
+npm run gate            # Prettier -> ESLint -> next typegen + tsc -> Vitest(含铁律检查) -> next build
+npm run dev             # 可选：http://127.0.0.1:41731（GET /api/health）
 ```
 
-开发服务器默认监听 `http://127.0.0.1:41731`（健康检查端点：`GET /api/health`）。
-
-### 2. 跑通完整本地验收门禁
+首次跑绿不需要数据库、密钥或 Docker。PR 还必须通过：
 
 ```bash
-npm run gate            # Prettier 检查 -> ESLint -> next typegen + tsc -> Vitest(含仓库铁律检查) -> next build
 npm run guard           # 单独快速检查：写接口护栏 / SPEC 占位符 / .claude skills 链接
 npm run verify:browser  # 启动构建产物，使用 Playwright 执行桌面(1280x800) + 移动(390x844)真实浏览器验收
 ```
@@ -34,6 +41,14 @@ npm run verify:browser  # 启动构建产物，使用 Playwright 执行桌面(12
 > 首次在无系统 Chrome 的机器上跑 E2E 前，执行 `npx playwright install chromium`。
 >
 > `verify:browser` 默认先重新构建生产产物，并在专用端口 `41732` 上启动，绝不会复用 `41731` 的 dev server；多 worktree 并行时用 `PLAYWRIGHT_PORT=<free-port> npm run verify:browser` 隔离。CI 中 `npm run gate` 刚构建过，可用 `PLAYWRIGHT_SKIP_BUILD=1` 复用该产物。
+
+### 在已有 Next.js 应用里接入护栏
+
+```bash
+npx create-agentic-web@latest adopt .
+```
+
+只叠加 `AGENTS.md`、技能、文档、脚本、CI 与配置模板，不加 `--force` 不覆盖任何已有文件。CLI 源码在 `packages/create-agentic-web`，从克隆开发 CLI 的说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ---
 
