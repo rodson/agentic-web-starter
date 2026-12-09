@@ -4,26 +4,43 @@ This file is a **reproducible protocol**, not a results claim. No demo video or 
 
 ## 1. Two-minute walkthrough (screen recording script)
 
-Start from a clean clone and record these steps without cuts. Target length: 90–150 seconds.
+Record 90–150 seconds without cuts, terminal font large, hide `.env.local`, English UI copy consistent with `README.md`. Start from a clean clone of this repo so the local CLI works before the npm package is published; after publishing, `npx create-agentic-web@latest demo-app` is the equivalent of the first line.
+
+Exact command order:
 
 ```bash
-node packages/create-agentic-web/index.mjs create ../demo-app
-cd ../demo-app
+node packages/create-agentic-web/index.mjs demo-app
+cd demo-app
 npm install
 npm run feature:init -- team-bookmarks
-# Ask your agent: "Read .agents/skills/01-spec-clarify/SKILL.md and reverse-interview me
-# about team-bookmarks, then write docs/specs/team-bookmarks/SPEC.md."
+# Ask your agent: "Read .agents/skills/01-spec-clarify/SKILL.md and
+# reverse-interview me about team-bookmarks, then write
+# docs/specs/team-bookmarks/SPEC.md."
+npm run guard
+npm run gate
+npm run verify:browser
+npm run spec:archive -- team-bookmarks
 ```
 
-On camera, show:
+Five shots to hit (timestamps are targets, not claims):
 
-1. The agent asking clarifying questions instead of generating code; the approved `SPEC.md` with Non-goals, Zod/Drizzle contracts and `AC-N` criteria.
-2. A failing test written first, then the vertical slice appearing (contract → schema → route → UI).
-3. `npm run guard` catching a deliberately removed `validateSameOriginWrite` call (add a temporary bad route, show the red gate, delete it, show green).
-4. `npm run gate` and `npm run verify:browser` with desktop/mobile screenshots in `artifacts/verification/`.
-5. `npm run spec:archive -- team-bookmarks` updating `docs/specs/CURRENT.md`.
+| Time | Shot label   | What the viewer sees                                                                  |
+| :--- | :----------- | :------------------------------------------------------------------------------------ |
+| 0:00 | Agent 反问   | The agent asks clarifying questions instead of generating code; `SPEC.md` is approved |
+| 0:25 | `guard` 变红 | A temporary bad route without `validateSameOriginWrite`; `npm run guard` fails        |
+| 0:50 | `gate` 变绿  | Failing-first test → vertical slice → `npm run gate` passing                          |
+| 1:15 | 浏览器截图   | `npm run verify:browser`, desktop + mobile screenshots in `artifacts/verification/`   |
+| 1:35 | living spec  | `npm run spec:archive -- team-bookmarks` updates `docs/specs/CURRENT.md`              |
 
-Keep the terminal font large, hide `.env.local`, and use English UI copy consistently with `README.md`.
+Also show the contract → schema → route → UI slice appearing between shots 2 and 3, and the approved `SPEC.md` with Non-goals, Zod/Drizzle contracts and `AC-N` criteria in shot 1. Delete the temporary bad route before shot 3.
+
+Convert the capture to the README asset (record the screen at ≥1280×720, 10 fps target):
+
+```bash
+ffmpeg -i demo-capture.mov -vf "fps=10,scale=960:-1:flags=lanczos" -loop 0 docs/assets/demo.gif
+```
+
+After recording, replace the `docs/assets/hero-desktop.png` image line in `README.md` and `README.zh-CN.md` with `docs/assets/demo.gif` (see [LAUNCH.md](./LAUNCH.md) → Two first-screen patches). Keep the GIF small enough to load quickly in the README.
 
 ## 2. With/without harness comparison (no fabricated numbers)
 
@@ -45,9 +62,11 @@ arm,run_id,wall_time_minutes,gate_pass_first_try,blockers_found_by_review,ac_ids
 
 ## 3. Launch checklist (repository settings, not files)
 
+The ordered maintainer checklist lives in [LAUNCH.md](./LAUNCH.md). Repository-setting items:
+
 - [ ] Enable **Template repository** in GitHub repo settings.
 - [ ] Add topics: `nextjs`, `ai-agents`, `starter-kit`, `agentic-engineering`, `drizzle`, `shadcn-ui`, `playwright`, `claude-code`.
-- [ ] Upload a social preview image that shows the six-stage pipeline and the gate command.
+- [ ] Upload `docs/assets/social-preview.png`, which shows the six-stage pipeline and the gate command.
 - [ ] Enable Discussions and private vulnerability reporting; verify issue templates render.
 - [ ] Publish `create-agentic-web` (see `CONTRIBUTING.md`), then verify `npx create-agentic-web@latest smoke-app` in a clean environment.
 - [ ] Tag `v0.1.0` and paste the release notes from `CHANGELOG.md`.
