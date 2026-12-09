@@ -1,0 +1,22 @@
+{
+  "name": "create-agentic-web",
+  "version": "0.1.0",
+  "description": "Create a new app from Agentic Web Starter or adopt its agent harness in an existing Next.js app.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-agentic-web": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "pack-template.mjs",
+    "README.md",
+    "template"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

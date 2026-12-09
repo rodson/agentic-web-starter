@@ -22,16 +22,18 @@ describe("WorkflowWorkbench", () => {
 
     expect(screen.getByText(/DB: configured/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /Loading 加载态/i }));
-    expect(screen.getByRole("status", { name: /正在加载垂直切片状态/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /^Loading$/i }));
+    expect(
+      screen.getByRole("status", { name: /Loading vertical slice status/i })
+    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /Empty 空态/i }));
-    expect(screen.getByText("尚未初始化任何业务功能规约")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /^Empty$/i }));
+    expect(screen.getByText("No feature spec has been initialized")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /Error 错误态/i }));
+    await user.click(screen.getByRole("tab", { name: /^Error$/i }));
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /重新加载/i }));
-    expect(screen.getByText("垂直切片交付状态（示例数据）")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Reload/i }));
+    expect(screen.getByText("Vertical slice status (sample data)")).toBeInTheDocument();
   });
 });

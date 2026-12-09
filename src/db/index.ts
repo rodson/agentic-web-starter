@@ -1,4 +1,7 @@
+import "server-only";
+
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { parseEnv } from "@/env";
 import { Pool } from "pg";
 import * as schema from "./schema";
 
@@ -10,16 +13,16 @@ declare global {
 }
 
 export function isDatabaseConfigured(): boolean {
-  const url = process.env.DATABASE_URL?.trim();
-  return Boolean(url && url.length > 0);
+  return Boolean(parseEnv(process.env).DATABASE_URL);
 }
 
 /**
- * Lazy singleton Drizzle client. Reads DATABASE_URL strictly from process.env
- * with no hardcoded fallback and never logs connection strings.
+ * Lazy singleton Drizzle client. Reads DATABASE_URL through the Zod env contract
+ * with no hardcoded fallback and never logs connection strings. Re-reading the
+ * environment at call time keeps startup validation and lazy initialization in sync.
  */
 export function getDb(): DatabaseInstance {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = parseEnv(process.env).DATABASE_URL;
   if (!connectionString) {
     throw new Error(
       "DATABASE_URL is not configured. Set DATABASE_URL in your environment before querying PostgreSQL."

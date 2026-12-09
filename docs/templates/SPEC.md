@@ -60,7 +60,7 @@ Break work into small end-to-end runnable slices:
 
 ## 6. Verifiable Acceptance Criteria
 
-Every item below must map to a Vitest or Playwright check:
+Every item below must map to a Vitest or Playwright check whose **test title contains the AC id** (e.g. `it("AC-1 ...")`). Approved/Implemented specs are checked by `npm run guard` for missing AC traces.
 
 - [ ] AC-1:
 - [ ] AC-2:

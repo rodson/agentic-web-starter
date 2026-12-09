@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/rodson/agentic-web-starter/security/advisories/new
+    about: Report privately; never open a public issue for vulnerabilities.
+  - name: Workflow / usage question
+    url: https://github.com/rodson/agentic-web-starter/discussions
+    about: Ask about tracks, skills, or adapting the harness to an existing app.

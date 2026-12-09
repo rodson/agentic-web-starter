@@ -27,12 +27,13 @@ One sentence describing the end-to-end user capability delivered by this slice.
 
 ## 4. Verification Plan
 
-1. **Unit & Component (Vitest)**:
+1. **Test First (Red -> Green)**: write the failing test for each `AC-N` before implementation; name test titles with the AC id.
+2. **Unit & Component (Vitest)**:
    - Contract validation (valid & invalid boundary payloads)
    - Security / error handling paths
    - Component state transitions (Ready / Loading / Empty / Error)
-2. **Static & Build Gate**: `npm run gate`
-3. **Browser E2E & Visual (Playwright)**: `npm run verify:browser` covering desktop (`1280x800`) and mobile (`390x844`).
+3. **Static & Build Gate**: `npm run gate`
+4. **Browser E2E & Visual (Playwright)**: `npm run verify:browser` covering desktop (`1280x800`) and mobile (`390x844`).
 
 ## 5. Rollback Strategy
 

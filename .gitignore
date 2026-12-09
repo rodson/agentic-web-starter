@@ -22,6 +22,7 @@
 # Misc
 .DS_Store
 *.pem
+.superpowers/
 
 # Debug logs
 npm-debug.log*
@@ -39,3 +40,6 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated npm template bundle
+/packages/create-agentic-web/template/

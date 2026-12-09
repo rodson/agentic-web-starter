@@ -100,18 +100,21 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
               id="starter-hero-title"
               className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
             >
-              6 阶段 AI Agent Web 开发固定工作流与工程底座
+              A 6-stage workflow and engineering harness for AI Agent web development
             </h1>
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              把需求澄清、视觉基准定调、垂直切片编码、真实浏览器闭环、独立对抗审查与部署复利固化为仓库内可执行资产。此页面同时充当{" "}
+              Spec clarification, visual baselines, vertical slice implementation, real browser
+              verification, independent adversarial review, and release compounding are captured as
+              executable assets in the repo. This page also serves as the{" "}
               <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                 Stage 02
               </code>{" "}
-              设计系统基准参考页——开始真实业务时，运行下方初始化命令并替换{" "}
+              design system reference page — when you start real work, run the init command below
+              and replace{" "}
               <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                 src/app/page.tsx
               </code>
-              。
+              .
             </p>
           </div>
 
@@ -119,7 +122,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
                 <Terminal className="size-3.5 text-muted-foreground" />
-                快速启动命令
+                Quickstart commands
               </span>
               <span className="font-mono text-[11px] text-muted-foreground">CLI First</span>
             </div>
@@ -141,7 +144,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`复制命令：${item.command}`}
+                      aria-label={`Copy command: ${item.command}`}
                       onClick={() => handleCopy(item.command, item.command)}
                     >
                       {isCopied ? (
@@ -167,22 +170,20 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 id="pipeline-section-title"
                 className="text-lg font-semibold tracking-tight text-foreground"
               >
-                固定 6 阶段流水线与强制退出门禁
+                The 6-Stage Workflow and Required Exit Gates
               </h2>
               <p className="text-sm text-muted-foreground">
-                点击任意阶段查看对应的跨工具 Skill 路径、强制产出物、退出门禁及可直接复制给 Agent
-                的触发指令。
+                Select a stage to see its cross-tool skill path, required artifact, exit gate, and a
+                prompt you can copy straight to your agent.
               </p>
             </div>
-            <span className="font-mono text-xs text-muted-foreground">
-              SOP 文档：docs/WORKFLOW.md
-            </span>
+            <span className="font-mono text-xs text-muted-foreground">SOP: docs/WORKFLOW.md</span>
           </div>
 
           {/* Stage Selector Bar */}
           <div
             role="tablist"
-            aria-label="6 阶段工作流选择"
+            aria-label="6-stage workflow selector"
             className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
           >
             {WORKFLOW_STAGES.map((stage) => {
@@ -232,21 +233,19 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
               <div className="flex flex-col gap-4 lg:col-span-7">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-lg border border-border bg-muted/30 p-3">
-                    <p className="text-xs font-medium text-muted-foreground">强制产出物</p>
+                    <p className="text-xs font-medium text-muted-foreground">Required artifact</p>
                     <p className="mt-1 font-mono text-xs text-foreground">
                       {activeStage.requiredArtifact}
                     </p>
                   </div>
                   <div className="rounded-lg border border-border bg-muted/30 p-3">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      退出条件（Exit Gate）
-                    </p>
+                    <p className="text-xs font-medium text-muted-foreground">Exit gate</p>
                     <p className="mt-1 text-xs leading-5 text-foreground">{activeStage.exitGate}</p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">阶段执行检查清单</p>
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">Stage checklist</p>
                   <ul className="flex flex-col gap-2">
                     {activeStage.checklist.map((item) => (
                       <li key={item} className="flex items-start gap-2 text-sm leading-5">
@@ -262,7 +261,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <ShieldCheck className="size-4 text-primary" />
-                    人工门禁（Human Gate）
+                    Human gate
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">{activeStage.humanGate}</p>
                 </div>
@@ -272,7 +271,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">
-                      可直接复用的 Agent 触发指令
+                      Reusable agent prompt
                     </span>
                     <Button
                       type="button"
@@ -285,12 +284,12 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                       {copiedKey === `prompt-${activeStage.id}` ? (
                         <>
                           <Check className="size-3 text-emerald-600" />
-                          已复制
+                          Copied
                         </>
                       ) : (
                         <>
                           <Clipboard className="size-3" />
-                          复制指令
+                          Copy prompt
                         </>
                       )}
                     </Button>
@@ -314,15 +313,15 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 id="reference-states-title"
                 className="text-lg font-semibold tracking-tight text-foreground"
               >
-                Stage 02 视觉标尺：四态交互参考面板
+                Stage 02 Visual Baseline: Four-State Reference Panel
               </h2>
               <p className="text-sm text-muted-foreground">
-                所有业务数据视图必须完整覆盖 Ready / Loading / Empty / Error
-                四种状态。切换下方标签即可预览规范实现。
+                Every business data view must cover all four states: Ready / Loading / Empty /
+                Error. Switch the tabs below to preview the reference implementation.
               </p>
             </div>
             <span className="font-mono text-xs text-muted-foreground">
-              设计规范：docs/DESIGN_SYSTEM.md
+              Design spec: docs/DESIGN_SYSTEM.md
             </span>
           </div>
 
@@ -331,13 +330,13 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
             onValueChange={(value) => setPreviewState(value as PreviewState)}
           >
             <TabsList
-              aria-label="界面四态切换预览"
+              aria-label="Preview the four UI states"
               className="grid w-full grid-cols-2 gap-1 p-1 group-data-horizontal/tabs:h-auto sm:inline-flex sm:w-fit sm:gap-0 sm:group-data-horizontal/tabs:h-8"
             >
-              <TabsTrigger value="ready">Ready 正常态</TabsTrigger>
-              <TabsTrigger value="loading">Loading 加载态</TabsTrigger>
-              <TabsTrigger value="empty">Empty 空态</TabsTrigger>
-              <TabsTrigger value="error">Error 错误态</TabsTrigger>
+              <TabsTrigger value="ready">Ready</TabsTrigger>
+              <TabsTrigger value="loading">Loading</TabsTrigger>
+              <TabsTrigger value="empty">Empty</TabsTrigger>
+              <TabsTrigger value="error">Error</TabsTrigger>
             </TabsList>
 
             <TabsContent value="ready" className="mt-3">
@@ -345,10 +344,10 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Layers className="size-4 text-muted-foreground" />
-                    <span className="text-sm font-medium">垂直切片交付状态（示例数据）</span>
+                    <span className="text-sm font-medium">Vertical slice status (sample data)</span>
                   </div>
                   <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                    3 个活跃切片
+                    3 active slices
                   </span>
                 </div>
                 <div className="divide-y divide-border">
@@ -372,7 +371,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                         </span>
                         <span className="text-muted-foreground">{slice.updatedAtLabel}</span>
                         <Badge variant={slice.gateStatus === "passed" ? "secondary" : "outline"}>
-                          {slice.gateStatus === "passed" ? "Gate 通过" : "待审查"}
+                          {slice.gateStatus === "passed" ? "Gate passed" : "Pending review"}
                         </Badge>
                       </div>
                     </div>
@@ -384,7 +383,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
             <TabsContent value="loading" className="mt-3">
               <div
                 role="status"
-                aria-label="正在加载垂直切片状态"
+                aria-label="Loading vertical slice status"
                 className="overflow-hidden rounded-xl border border-border bg-card"
               >
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -415,18 +414,19 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                 </span>
                 <div className="flex flex-col gap-1">
                   <h3 className="text-sm font-semibold text-foreground">
-                    尚未初始化任何业务功能规约
+                    No feature spec has been initialized
                   </h3>
                   <p className="max-w-md text-xs leading-5 text-muted-foreground">
-                    运行{" "}
+                    Run{" "}
                     <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">
                       npm run feature:init -- &lt;slug&gt;
                     </code>{" "}
-                    生成首份 SPEC.md，完成人工门禁 1 后即可按垂直切片推进。
+                    to generate your first SPEC.md, then advance by vertical slice after human gate
+                    1.
                   </p>
                 </div>
                 <Button type="button" size="sm" onClick={() => setPreviewState("ready")}>
-                  查看示例切片数据
+                  View sample slice data
                 </Button>
               </div>
             </TabsContent>
@@ -434,10 +434,11 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
             <TabsContent value="error" className="mt-3">
               <Alert variant="destructive">
                 <AlertCircle className="size-4" />
-                <AlertTitle>无法读取切片验证记录</AlertTitle>
+                <AlertTitle>Unable to load slice verification records</AlertTitle>
                 <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span>
-                    数据库连接未响应或查询超时（示例错误态，已隐藏敏感连接串与内部堆栈）。
+                    The database did not respond or the query timed out (sample error state;
+                    sensitive connection strings and internal stack traces are hidden).
                   </span>
                   <Button
                     type="button"
@@ -447,7 +448,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
                     className="w-fit shrink-0"
                   >
                     <RefreshCw className="size-3.5" />
-                    重新加载
+                    Reload
                   </Button>
                 </AlertDescription>
               </Alert>
@@ -465,7 +466,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
               id="harness-section-title"
               className="text-lg font-semibold tracking-tight text-foreground"
             >
-              仓库内置工程护栏一览
+              Built-in engineering guardrails
             </h2>
           </div>
 
@@ -491,7 +492,7 @@ export function WorkflowWorkbench({ databaseConfigured }: WorkflowWorkbenchProps
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
           <span>Agentic Web Starter · Spec-Driven &amp; Verification-First</span>
           <span className="font-mono">
-            健康探活：<code>/api/health</code>
+            Health check: <code>/api/health</code>
           </span>
         </div>
       </footer>

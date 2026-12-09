@@ -13,14 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Agentic Web Starter · 6 阶段 AI Web 工程底座",
+  title: "Agentic Web Starter · 6-Stage AI Web Engineering Harness",
   description:
-    "基于 AGENTS.md、阶段化 Skills、Next.js 16、shadcn/ui、Drizzle + Zod、ESLint/Prettier 与 Playwright 的可复用 Web 工程模板。",
+    "A reusable web engineering template built on AGENTS.md, staged skills, Next.js 16, shadcn/ui, Drizzle + Zod, ESLint/Prettier, and Playwright.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full bg-background font-sans text-foreground">{children}</body>
     </html>
   );

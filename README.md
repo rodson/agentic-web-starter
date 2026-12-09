@@ -1,102 +1,117 @@
 # Agentic Web Starter
 
-一套基于业界开放标准搭建的 **可复用 AI Agent Web 开发工程模板**，将「需求澄清 -> 视觉基准 -> 垂直切片开发 -> 真实浏览器验证 -> 独立对抗审查 -> 部署与工程复利」固化为仓库内可执行的规范、技能、脚本与 CI 门禁。
+[![CI Verification Gate](https://github.com/rodson/agentic-web-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/rodson/agentic-web-starter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-- **跨 Agent 通用**：根目录 `AGENTS.md`（单一事实来源）+ `.agents/skills/`（按需加载的 6 阶段标准技能）+ `CLAUDE.md` 兼容指针，可直接在 Cursor、Claude Code、Codex CLI、GitHub Copilot 等工具中无缝复用。
-- **开箱即用技术栈**：Next.js 16（App Router）+ React 19 + TypeScript（strict）+ Tailwind CSS v4 + `shadcn/ui`（`@base-ui/react`）+ Zod + Drizzle ORM（PostgreSQL）+ ESLint & Prettier + Vitest + Playwright。
+A production-shaped **starter kit for building full-stack web apps with AI coding agents**. It turns "chat until it looks right" into a repeatable, inspectable pipeline: spec → design → vertical slice → real-browser verification → independent review → release, with the rules enforced by scripts and CI rather than by hope.
 
----
+[中文文档](./README.zh-CN.md)
 
-## 快速开始
+## Why this exists
 
-### 1. 安装依赖并本地启动
+Most starter kits ship a stack. This one ships **the harness around the stack**:
+
+- **Cross-agent by default.** `AGENTS.md` is the single source of truth; `.agents/skills/` holds six on-demand stage skills plus a debugging skill; `.claude/skills/` symlinks make them discoverable in Claude Code. Works with Cursor, Claude Code, Codex CLI, and Copilot.
+- **Rules are executable.** ESLint bans forbidden Next.js 16 route-segment exports and hardcoded hex colors. `npm run guard` scans mutating route handlers for the CSRF guard, specs for placeholders and untraced `AC-N` acceptance criteria, and skill symlinks. `npm run gate` runs format, lint, typecheck, unit/invariant tests, and production build.
+- **Evidence before "done".** `npm run verify:browser` builds fresh output, boots it on a dedicated port (so it never tests the dev server), and drives Playwright on desktop (1280×800) and mobile (390×844) with zero console/network errors and screenshot evidence.
+- **A runnable full-stack slice.** Zod contracts → Drizzle schema → checked-in SQL migration → guarded Route Handler → opt-in Better Auth → owner-scoped queries (anti-IDOR) → Vitest and E2E tests. Copy the pattern, delete the example.
+- **A workflow that scales down.** Choose a `full`, `standard`, or `fast` track based on risk; every track still requires fresh verification output. Specs have a lifecycle: change specs are archived into a living `docs/specs/CURRENT.md`.
+
+## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local   # 如需连接 PostgreSQL，在 .env.local 中填入 DATABASE_URL
-npm run dev
+cp .env.example .env.local          # optional: DATABASE_URL, BETTER_AUTH_SECRET
+npm run db:up                       # optional: local PostgreSQL via docker-compose.yml
+npm run db:migrate                  # optional: apply drizzle/ migration
+npm run dev                        # http://127.0.0.1:41731 (GET /api/health)
 ```
 
-开发服务器默认监听 `http://127.0.0.1:41731`（健康检查端点：`GET /api/health`）。
-
-### 2. 跑通完整本地验收门禁
+Run the checks that every PR must pass:
 
 ```bash
-npm run gate            # Prettier 检查 -> ESLint -> next typegen + tsc -> Vitest -> next build
-npm run verify:browser  # 启动构建产物，使用 Playwright 执行桌面(1280x800) + 移动(390x844)真实浏览器验收
+npm run gate            # format:check -> lint -> typecheck -> Vitest (incl. guard) -> build
+npm run guard           # fast checks: route guards, spec placeholders/AC traces, skill links
+npm run verify:browser  # fresh build + Playwright desktop & mobile + screenshots
 ```
 
-> 首次在无系统 Chrome 的机器上跑 E2E 前，执行 `npx playwright install chromium`。
+> Install Chromium once on machines without system Chrome: `npx playwright install chromium`.
+> `verify:browser` uses port `41732` and never reuses a dev server; set `PLAYWRIGHT_PORT` for parallel worktrees. CI sets `PLAYWRIGHT_SKIP_BUILD=1` because `npm run gate` just built.
 
----
+### Create a new app, or adopt the harness in an existing one
 
-## 固定 6 阶段开发流程
-
-详细操作指南见 [`docs/WORKFLOW.md`](./docs/WORKFLOW.md)，视觉约束见 [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md)。
-
-| 阶段                       | 技能路径                                        | 核心产出物                                      | 退出门禁                                       |
-| :------------------------- | :---------------------------------------------- | :---------------------------------------------- | :--------------------------------------------- |
-| **01. 需求规约与契约**     | `.agents/skills/01-spec-clarify/SKILL.md`       | `docs/specs/<slug>/SPEC.md`                     | 无 `TBD`/`TODO`，通过人工门禁 1                |
-| **02. 视觉系统与基准页**   | `.agents/skills/02-ui-design-system/SKILL.md`   | `docs/DESIGN_SYSTEM.md` + 1 个基准参考页        | 语义 Token、四态、双端布局，通过人工门禁 2     |
-| **03. 规划与垂直切片**     | `.agents/skills/03-vertical-slice/SKILL.md`     | `docs/specs/<slug>/PLAN.md` + 切片代码 + Vitest | `npm run check:fast` 与 `npm run test` 全绿    |
-| **04. 自动化与浏览器闭环** | `.agents/skills/04-browser-verify/SKILL.md`     | `e2e/*.spec.ts` + 截图证据                      | `npm run gate` & `npm run verify:browser` 全绿 |
-| **05. 独立对抗审查**       | `.agents/skills/05-adversarial-review/SKILL.md` | 新上下文审查结论（`REVIEW_REPORT.md`）          | 0 Blocker 安全/逻辑/Spec 问题并重跑阶段 4      |
-| **06. 部署与工程复利**     | `.agents/skills/06-release-compound/SKILL.md`   | 绿色 CI + Preview 探活 + 经验回写               | CI/Preview 通过，踩坑沉淀为护栏                |
-
-### 落地一个新功能（或开始你的新 Web 应用）
-
-1. 运行初始化命令生成规约与计划骨架：
+The repository includes a dependency-free CLI in `packages/create-agentic-web`:
 
 ```bash
-npm run feature:init -- my-first-feature
+node packages/create-agentic-web/index.mjs create ../my-new-app
+node packages/create-agentic-web/index.mjs adopt ../existing-next-app
 ```
 
-2. 让你的 AI Agent 按阶段读取 `.agents/skills/01-spec-clarify/SKILL.md` 开始反向澄清与写 `SPEC.md`。
-3. 视觉与首版切片确认后，将示例首页 `src/app/page.tsx` 替换为你的真实业务入口，并按需扩展 `src/db/schema.ts` 与 `src/contracts/`。
+`create` copies the template into a clean directory (excluding `.git`, `node_modules`, build artifacts and local env files) and renames the package. `adopt` layers only the agent harness (`AGENTS.md`, skills, docs, scripts, CI, config templates) onto an existing Next.js app and never overwrites existing files unless `--force` is passed. Once the CLI is published to npm, the equivalent commands are `npx create-agentic-web@latest my-app` and `npx create-agentic-web@latest adopt .`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the release checklist; enabling GitHub's "Template repository" toggle is a repository setting, not a file.
 
----
+## The 6-stage workflow
 
-## 数据库（Drizzle ORM + PostgreSQL）
+Detailed human-facing SOP: [docs/WORKFLOW.md](./docs/WORKFLOW.md). Visual constraints: [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
 
-- 表结构定义：`src/db/schema.ts`
-- 惰性连接客户端：`src/db/index.ts`（仅从 `process.env.DATABASE_URL` 读取，无硬编码凭据）
-- 常用命令：
+| Stage                     | Skill                                           | Artifact                                     | Exit gate                                                                        |
+| :------------------------ | :---------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------- |
+| 1. Spec & contract        | `.agents/skills/01-spec-clarify/SKILL.md`       | `docs/specs/<slug>/SPEC.md`                  | No `TBD`/`TODO`, Non-goals, Zod/Drizzle contracts, `AC-N` criteria, Human Gate 1 |
+| 2. Design & reference UI  | `.agents/skills/02-ui-design-system/SKILL.md`   | `docs/DESIGN_SYSTEM.md` + one reference page | Semantic tokens, Ready/Loading/Empty/Error, desktop + mobile, Human Gate 2       |
+| 3. Plan & vertical slice  | `.agents/skills/03-vertical-slice/SKILL.md`     | `PLAN.md` + slice + failing-first tests      | Test-first red→green, `check:fast` and `test` pass                               |
+| 4. Automated verification | `.agents/skills/04-browser-verify/SKILL.md`     | `e2e/*.spec.ts` + screenshots                | `gate` and `verify:browser` fresh and green                                      |
+| 5. Adversarial review     | `.agents/skills/05-adversarial-review/SKILL.md` | Review report in a fresh context             | 0 Blockers, re-run Stage 4 after fixes                                           |
+| 6. Release & compounding  | `.agents/skills/06-release-compound/SKILL.md`   | Green CI + preview smoke + living spec       | CI/preview pass, `spec:archive`, encode lessons as checks                        |
 
-```bash
-npm run db:generate   # 根据 src/db/schema.ts 生成 SQL 迁移
-npm run db:migrate    # 执行数据库迁移（需配置 DATABASE_URL）
-npm run db:push       # 开发环境快速同步 Schema
-npm run db:studio     # 打开 Drizzle Studio 可视化检查数据
-```
+**Tracks:** `full` = all six stages (new app, high-risk work); `standard` = 1,3,4,5,6 (new features; Stage 2 only for a new UI pattern); `fast` = failing regression test → minimal fix → Stage 4 (bugfixes and small changes), escalated to `standard` for auth, payments, or migrations. Bugs go through the supplementary `.agents/skills/debug-systematic/SKILL.md` protocol.
 
----
+Start a feature with `npm run feature:init -- my-first-feature`, then ask your agent to read the Stage 1 skill and reverse-interview you before writing code.
 
-## 目录结构
+## Stack
+
+| Layer            | Choice                                                                                         |
+| :--------------- | :--------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 16 App Router (`cacheComponents`), React 19, TypeScript strict                         |
+| UI               | Tailwind CSS v4, shadcn/ui (`@base-ui/react`), lucide-react                                    |
+| Contracts & data | Zod 4 (`src/contracts/`), Drizzle ORM + PostgreSQL (`src/db/schema.ts`, `drizzle/` migrations) |
+| Auth             | Better Auth email/password, opt-in via `src/env.ts` + Drizzle adapter                          |
+| Quality          | ESLint 10, Prettier, Vitest + Testing Library, Playwright, GitHub Actions                      |
+
+## Environment, auth and the example slice
+
+- `src/env.ts` is a Zod startup contract: a non-postgres `DATABASE_URL`, unknown `NODE_ENV`, or a `BETTER_AUTH_SECRET` shorter than 32 characters fails immediately, without printing secrets.
+- Auth is **opt-in**: set `DATABASE_URL` and `BETTER_AUTH_SECRET` (see `.env.example`) and run `npm run db:up && npm run db:migrate`. A fresh clone builds without either. The handler is mounted at `/api/auth/[...all]`; the client helper is `src/lib/auth-client.ts`.
+- `/api/example/notes` is a deletable reference vertical slice: `validateSameOriginWrite` → Zod strict input → `getSessionUserId` → `checkOwnership` (`src/lib/authz.ts`) → owner-scoped Drizzle query. `e2e/api-guards.spec.ts` proves cross-site writes, over-posted payloads and anonymous access are rejected.
+- CI runs `services.postgres`, applies the checked-in migration, and injects a CI-only demo secret. See [docs/WORKFLOW.md](./docs/WORKFLOW.md) and [docs/DEMO.md](./docs/DEMO.md).
+
+## Machine-enforced invariants
+
+`AGENTS.md` is not just prose. `eslint.config.mjs` restricts forbidden route-segment config exports and hardcoded hex colors. `npm run guard` (Vitest) checks mutating route handlers, spec placeholders/status, `AC-N` traceability to test titles, the living spec, and `.claude/skills` symlinks. On pull requests, `scripts/check-human-gate.mjs` requires an approved/implemented SPEC for `src/` changes (or `**Track**: Fast` with a regression test). When something breaks, add a check first, then a rule, then docs.
+
+## Compatible with Spec Kit, OpenSpec and Superpowers
+
+No hard dependency on any of them. If your agent has such a plugin installed, this repo's invariants, artifacts, human gates, and `gate`/`verify:browser` commands take precedence; brainstorming/specify output goes into `docs/specs/<slug>/SPEC.md`; TDD, debugging and fresh-context review feed Stages 3–5. See `AGENTS.md` section 5. The living-spec/archive lifecycle is inspired by OpenSpec; the debugging skill by systematic-debugging workflows.
+
+## Repository layout
 
 ```text
-.
-├── AGENTS.md                        # 跨 Agent 核心铁律与工作流索引（<= 150 行）
-├── CLAUDE.md                        # Claude Code 兼容指针
-├── .mcp.example.json                # 最小化可选 MCP 接入样例（CLI 优先原则）
-├── .agents/skills/                  # 6 个阶段化标准技能（SKILL.md）
-├── docs/
-│   ├── WORKFLOW.md                  # 面向人的 6 阶段 SOP
-│   ├── DESIGN_SYSTEM.md             # 无设计稿视觉规范与反“AI 味”约束
-│   ├── templates/                   # SPEC / PLAN / REVIEW_REPORT 模板
-│   └── specs/                       # 业务功能规约目录（feature:init 自动生成）
-├── scripts/
-│   ├── init-feature.sh              # 一键初始化功能规约目录
-│   ├── gate.sh                      # 本地 5 步强门禁脚本
-│   └── verify-browser.sh            # Playwright 双端浏览器验收与截图脚本
-├── e2e/smoke.spec.ts                # 真实浏览器 E2E 烟雾与布局守卫
-├── .github/
-│   ├── PULL_REQUEST_TEMPLATE.md     # 强制附带 Spec、门禁与截图证据的 PR 模板
-│   └── workflows/ci.yml             # GitHub Actions 自动门禁流水线
-└── src/
-    ├── app/                         # Next.js 16 App Router（首页基准工作台 + /api/health）
-    ├── components/ui/               # shadcn/ui 原语组件
-    ├── components/workflow/         # 6 阶段工作流看板与四态参考组件
-    ├── contracts/                   # Zod 强类型契约 + 单元测试
-    ├── db/                          # Drizzle ORM Schema 与客户端封装
-    └── lib/security.ts              # 跨站写请求（Sec-Fetch-Site）与安全 URL 护栏
+AGENTS.md, CLAUDE.md          cross-agent contract and Claude Code pointer
+.agents/skills/               6 stage skills + debug-systematic
+.claude/skills/               symlinks for Claude Code discovery (npm run agents:sync)
+docs/                         WORKFLOW.md, DESIGN_SYSTEM.md, DEMO.md, templates, specs
+scripts/                      gate.sh, verify-browser.sh, feature/init, archive, sync, guard
+e2e/, src/                    Playwright specs; Next.js app, contracts, db, env, lib
+drizzle/, docker-compose.yml  checked-in migrations and local PostgreSQL
+packages/create-agentic-web/  create/adopt CLI (not yet published)
+.github/                      CI gate, PR template, issue templates
 ```
+
+## Community
+
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — setup, workflow tracks, PR requirements
+- [SECURITY.md](./SECURITY.md) — reporting vulnerabilities
+- [CHANGELOG.md](./CHANGELOG.md) — release notes
+- [docs/DEMO.md](./docs/DEMO.md) — reproducible demo and benchmark protocol
+
+## License
+
+[MIT](./LICENSE)

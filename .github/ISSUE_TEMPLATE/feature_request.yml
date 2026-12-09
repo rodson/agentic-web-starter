@@ -1,0 +1,31 @@
+name: Feature or skill proposal
+description: Propose a new capability, invariant, or workflow stage
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does an agent or developer hit today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change and explicit non-goals
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer should carry the fix?
+      options:
+        - Machine check (ESLint / Zod / test / guard)
+        - AGENTS.md invariant
+        - Stage skill or SOP
+        - Starter dependency or demo slice
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Verifiable acceptance criteria (AC-1, AC-2, ...)

@@ -21,7 +21,7 @@ Use after completing every vertical slice, after any bugfix, and before entering
    - If formatting fails, run `npm run format` and re-run `npm run gate`. Never bypass or silence checks.
 2. **Run real-browser verification**
    - Ensure `e2e/` includes tests for every new critical user journey from `SPEC.md`.
-   - Execute `npm run verify:browser` (`./scripts/verify-browser.sh`) to boot the built app on loopback (`127.0.0.1:41731`) and run Playwright across **desktop (`1280x800`)** and **mobile (`390x844`)**.
+   - Execute `npm run verify:browser` (`./scripts/verify-browser.sh`) to build fresh production output (reused only when `PLAYWRIGHT_SKIP_BUILD=1` right after a successful `npm run build`), boot it on a dedicated loopback port (`127.0.0.1:41732`, overridable via `PLAYWRIGHT_PORT`), and run Playwright across **desktop (`1280x800`)** and **mobile (`390x844`)**. It never reuses the dev server, so the evidence always reflects a production build.
 3. **Enforce strict browser assertions**
    - **Zero** `console.error` messages and **zero** uncaught `pageerror` exceptions.
    - **Zero** unexpected HTTP `4xx` / `5xx` responses on page load and user journeys.

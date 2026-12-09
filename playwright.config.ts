@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
-const port = Number(process.env.PLAYWRIGHT_PORT ?? 41731);
+// Dedicated E2E port: never reuse the dev server (41731), which would test
+// unbundled dev output instead of the production build. Set PLAYWRIGHT_PORT
+// per worktree when running browser verification in parallel.
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 41732);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
 
 const detectedChromePath =
@@ -44,7 +47,7 @@ export default defineConfig({
     : {
         command: `npm run start -- -H 127.0.0.1 -p ${port}`,
         url: `${baseURL}/api/health`,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 60_000,
       },
 });

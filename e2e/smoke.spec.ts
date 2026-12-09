@@ -45,9 +45,7 @@ test.describe("Stage 4 Browser Verification Gate", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: /6 阶段 AI Agent Web 开发固定工作流/i })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /6-stage workflow/i })).toBeVisible();
 
     // Verify 6-stage interactive selector updates displayed skill contract
     await page.getByRole("tab", { name: /STAGE 04/i }).click();
@@ -56,14 +54,16 @@ test.describe("Stage 4 Browser Verification Gate", () => {
     ).toBeVisible();
 
     // Verify Stage 2 Four-State reference tabs work end-to-end
-    await page.getByRole("tab", { name: /Empty 空态/i }).click();
-    await expect(page.getByText("尚未初始化任何业务功能规约")).toBeVisible();
+    await page.getByRole("tab", { name: /^Empty$/i }).click();
+    await expect(page.getByText("No feature spec has been initialized")).toBeVisible();
 
-    await page.getByRole("tab", { name: /Error 错误态/i }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "无法读取切片验证记录" })).toBeVisible();
+    await page.getByRole("tab", { name: /^Error$/i }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Unable to load slice verification records" })
+    ).toBeVisible();
 
-    await page.getByRole("button", { name: /重新加载/i }).click();
-    await expect(page.getByText("垂直切片交付状态（示例数据）")).toBeVisible();
+    await page.getByRole("button", { name: /Reload/i }).click();
+    await expect(page.getByText("Vertical slice status (sample data)")).toBeVisible();
 
     // Verify no horizontal overflow at current viewport (desktop 1280x800 or mobile 390x844)
     const overflowPx = await page.evaluate(() => {
