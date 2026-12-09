@@ -114,3 +114,28 @@ describe("pack-template", () => {
     expect(exists(output, "node_modules")).toBe(false);
   });
 });
+
+describe("default create mode", () => {
+  it("treats a bare positional target as create", () => {
+    const root = sandbox();
+    const target = path.join(root, "my-app");
+    runCli(target);
+    expect(JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8")).name).toBe(
+      "my-app"
+    );
+    expect(exists(target, "AGENTS.md")).toBe(true);
+  });
+
+  it("keeps subcommands and --force working with a bare target", () => {
+    const root = sandbox();
+    const app = path.join(root, "existing-app");
+    fs.mkdirSync(path.join(app), { recursive: true });
+    fs.writeFileSync(path.join(app, "package.json"), '{"name":"existing-app"}');
+    runCli("adopt", app);
+    expect(exists(root, "adopt")).toBe(false);
+    expect(exists(app, "AGENTS.md")).toBe(true);
+    const target = path.join(root, "forced-app");
+    runCli(target, "--force");
+    expect(exists(target, "AGENTS.md")).toBe(true);
+  });
+});

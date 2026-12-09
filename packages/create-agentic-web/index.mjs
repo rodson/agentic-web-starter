@@ -128,13 +128,17 @@ function adopt(target, force) {
 }
 
 function main() {
-  const [command, target, ...rest] = process.argv.slice(2);
-  const force = rest.includes("--force");
+  const [first, second, ...rest] = process.argv.slice(2);
+  const isBareTarget = first !== undefined && !["create", "adopt", "--help", "-h"].includes(first);
+  const command = isBareTarget ? "create" : first;
+  const target = isBareTarget ? first : second;
+  const force = (isBareTarget ? [second, ...rest] : rest).includes("--force");
 
   if (command === "--help" || command === "-h" || !command) {
     console.log(`Usage:
-  create-agentic-web create <target-dir> [--force]   Copy the full template.
-  create-agentic-web adopt <existing-app> [--force]  Add only the agent harness.
+  create-agentic-web <target-dir> [--force]         Create a new app (default).
+  create-agentic-web create <target-dir> [--force]  Explicit create.
+  create-agentic-web adopt <existing-app> [--force] Add only the agent harness.
 
 Neither command copies .git, node_modules, build artifacts, or .env.local.`);
     return;

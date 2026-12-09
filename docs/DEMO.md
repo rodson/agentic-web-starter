@@ -49,6 +49,6 @@ arm,run_id,wall_time_minutes,gate_pass_first_try,blockers_found_by_review,ac_ids
 - [ ] Add topics: `nextjs`, `ai-agents`, `starter-kit`, `agentic-engineering`, `drizzle`, `shadcn-ui`, `playwright`, `claude-code`.
 - [ ] Upload a social preview image that shows the six-stage pipeline and the gate command.
 - [ ] Enable Discussions and private vulnerability reporting; verify issue templates render.
-- [ ] Publish `create-agentic-web` (see `CONTRIBUTING.md`), then verify `npx create-agentic-web@latest create smoke-app` in a clean environment.
+- [ ] Publish `create-agentic-web` (see `CONTRIBUTING.md`), then verify `npx create-agentic-web@latest smoke-app` in a clean environment.
 - [ ] Tag `v0.1.0` and paste the release notes from `CHANGELOG.md`.
 - [ ] Record the walkthrough above; publish the benchmark CSV before making performance claims.
